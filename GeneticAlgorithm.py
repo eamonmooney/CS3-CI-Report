@@ -106,6 +106,23 @@ def swap_mutation(solution):
 
     return solution
 
+# Select survivors using elitism
+def select_survivors(population, offspring, population_size):
+    survivors = []
+
+    # Ensure best individual in population is retained
+    best_individual = min(population, key=cutting_stock.fitness)
+    survivors.append(best_individual)
+
+    # Sort offspring by fitness
+    sorted_offspring = sorted(offspring, key=cutting_stock.fitness)
+
+    # Fill rest of population with best offspring
+    for i in range(population_size - 1):
+        survivors.append(sorted_offspring[i])
+
+    return survivors
+
 population = initialise_population(population_size)
 
 for individual in population:
@@ -127,3 +144,23 @@ for _ in range(100):
 
     print(cutting_stock.is_valid(offspring),
           cutting_stock.fitness(offspring))
+
+offspring_population = []
+
+for _ in range(population_size):
+    parent1, parent2 = select_parents(population, 2, 2)
+
+    offspring = group_crossover(parent1, parent2)
+    offspring = swap_mutation(offspring)
+
+    offspring_population.append(offspring)
+
+new_population = select_survivors(
+    population, offspring_population, population_size
+)
+
+print("New population:")
+
+for individual in new_population:
+    print(cutting_stock.is_valid(individual),
+          cutting_stock.fitness(individual))
