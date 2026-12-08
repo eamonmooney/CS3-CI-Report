@@ -152,7 +152,48 @@ def cost_aware_local_search(solution):
 
     return solution
 
-def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit, local_search=False):
+# Improve solution through merging activities to reduce cost
+def merge_activities(solution):
+    while True:
+        merged = False
+
+        for i in range(len(solution)):
+            for j in range(i + 1, len(solution)):
+                activity1 = solution[i]
+                activity2 = solution[j]
+
+                combined_pieces = activity1["pieces"] + activity2["pieces"]
+                combined_length = sum(combined_pieces)
+
+                # Calculate combined cost of both activities
+                original_cost = cutting_stock.stock[activity1["stock"]] + cutting_stock.stock[activity2["stock"]]
+
+                # Find the cheapest stock that fits the combined pieces
+                best_stock = None
+                best_cost = float("inf")
+                for stock_length in cutting_stock.stock:
+                    stock_cost = cutting_stock.stock[stock_length]
+                    if stock_length >= combined_length and stock_cost < best_cost:
+                        best_stock = stock_length
+                        best_cost = stock_cost
+
+                # Merge only when a stock costs less than both activities
+                if best_stock is not None and best_cost < original_cost:
+                    activity1["stock"] = best_stock
+                    activity1["pieces"] = combined_pieces
+                    solution.pop(j)
+                    merged = True
+                    break
+
+            if merged:
+                break
+
+        if not merged:
+            break
+
+    return solution
+
+def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit, local_search=False, activity_merging=False):
 
     start_time = time.time()
     population = initialise_population(population_size)
@@ -168,8 +209,13 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
             if random.random() < mutation_probability:
                 offspring = swap_mutation(offspring)
 
+            # The Novel Additions:
+            # Cost Aware Local search 
+            # Merge activities to reduce cost
             if local_search:
                 offspring = cost_aware_local_search(offspring)
+            if activity_merging:
+                offspring = merge_activities(offspring)
 
             offspring_population.append(offspring)
 
@@ -185,23 +231,28 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
     return best_solution, best_fitness, generations
 
 if __name__ == "__main__":
-    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 10, local_search=True)
+    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 10, local_search=True, activity_merging=True)
 
     print("Generations:", generations)
     print("Best solution:", best_solution)
     print("Best fitness:", best_fitness)
     print("Valid solution:", cutting_stock.is_valid(best_solution))
 
-for _ in range(100):
-    solution = cutting_stock.generate_random_feasible_solution()
+    for _ in range(100):
+        solution = cutting_stock.generate_random_feasible_solution()
 
-    original_cost = cutting_stock.fitness(solution)
+        original_cost = cutting_stock.fitness(solution)
+        original_activities = len(solution)
 
-    solution = cost_aware_local_search(solution)
+        solution = cost_aware_local_search(solution)
+        solution = merge_activities(solution)
 
-    improved_cost = cutting_stock.fitness(solution)
+        improved_cost = cutting_stock.fitness(solution)
+        improved_activities = len(solution)
 
-    assert cutting_stock.is_valid(solution)
-    assert improved_cost <= original_cost
+        assert cutting_stock.is_valid(solution)
+        assert improved_cost <= original_cost
+        assert improved_activities <= original_activities
 
-    print(original_cost, "->", improved_cost)
+        print("Cost:", original_cost, "->", improved_cost)
+        print("Activities:", original_activities, "->", improved_activities)
