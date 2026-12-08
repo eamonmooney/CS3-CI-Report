@@ -105,25 +105,27 @@ class CuttingStock:
 
         return solution
 
-stock = {50: 100, 80: 175, 100: 250}
-demand = {20: 5, 30: 5, 25: 7}
-cutting_stock = CuttingStock(stock, demand)
+# Testing
+if __name__ == "__main__":
+    stock = {50: 100, 80: 175, 100: 250}
+    demand = {20: 5, 30: 5, 25: 7}
+    cutting_stock = CuttingStock(stock, demand)
 
-# Initial population of solutions
+    # Example solutions for testing
 
-solution = [
-    {"stock": 80,  "pieces": [20, 20, 20, 20]},
-    {"stock": 80,  "pieces": [20, 30, 30]},
-    {"stock": 100, "pieces": [30, 30, 30]},
-    {"stock": 100, "pieces": [25, 25, 25, 25]},
-    {"stock": 80,  "pieces": [25, 25, 25]}
-]
+    solution = [
+        {"stock": 80,  "pieces": [20, 20, 20, 20]},
+        {"stock": 80,  "pieces": [20, 30, 30]},
+        {"stock": 100, "pieces": [30, 30, 30]},
+        {"stock": 100, "pieces": [25, 25, 25, 25]},
+        {"stock": 80,  "pieces": [25, 25, 25]}
+    ]
 
-print(cutting_stock.is_valid(solution))
-print(cutting_stock.fitness(solution))
+    print(cutting_stock.is_valid(solution))
+    print(cutting_stock.fitness(solution))
 
-for i in range(100):
-    solution = cutting_stock.generate_random_feasible_solution()
+    for i in range(100):
+        solution = cutting_stock.generate_random_feasible_solution()
 
-    print(cutting_stock.is_valid(solution),
-          cutting_stock.fitness(solution))
+        print(cutting_stock.is_valid(solution),
+            cutting_stock.fitness(solution))
