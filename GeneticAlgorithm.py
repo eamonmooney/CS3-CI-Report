@@ -77,6 +77,35 @@ def group_crossover(parent1, parent2):
 
     return offspring
 
+# Mutate solution by swapping pieces between cutting activities
+def swap_mutation(solution):
+
+    # Check if enough activities to perform mutation
+    if len(solution) < 2:
+        return solution
+
+    # Randomly select two cutting activities
+    activity1, activity2 = random.sample(solution, 2)
+
+    # Randomly select a piece from each activity
+    index1 = random.randrange(len(activity1["pieces"]))
+    index2 = random.randrange(len(activity2["pieces"]))
+
+    # Retrieve selected pieces
+    piece1 = activity1["pieces"][index1]
+    piece2 = activity2["pieces"][index2]
+
+    # Calculate activity lengths after proposed swap
+    new_length1 = sum(activity1["pieces"]) - piece1 + piece2
+    new_length2 = sum(activity2["pieces"]) - piece2 + piece1
+
+    # Check if proposed swap is feasible
+    if (activity1["stock"] >= new_length1) and (activity2["stock"] >= new_length2):
+        activity1["pieces"][index1] = piece2
+        activity2["pieces"][index2] = piece1
+
+    return solution
+
 population = initialise_population(population_size)
 
 for individual in population:
@@ -94,6 +123,7 @@ for _ in range(100):
     parent1, parent2 = select_parents(population, 2, 2)
 
     offspring = group_crossover(parent1, parent2)
+    offspring = swap_mutation(offspring)
 
     print(cutting_stock.is_valid(offspring),
           cutting_stock.fitness(offspring))
