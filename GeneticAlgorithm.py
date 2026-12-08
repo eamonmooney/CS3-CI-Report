@@ -124,7 +124,35 @@ def select_survivors(population, offspring, population_size):
 
     return survivors
 
-def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit):
+# Improve solution through cost-aware stock replacement
+def cost_aware_local_search(solution):
+
+    for activity in solution:
+
+        required_length = sum(activity["pieces"])
+
+        current_stock = activity["stock"]
+        current_cost = cutting_stock.stock[current_stock]
+
+        best_stock = current_stock
+        best_cost = current_cost
+
+        # Examine alternative stock lengths
+        for stock_length in cutting_stock.stock:
+
+            stock_cost = cutting_stock.stock[stock_length]
+
+            # Check if there is any alternative stock that is feasible and cheaper
+            if stock_length >= required_length and stock_cost < best_cost:
+                best_stock = stock_length
+                best_cost = stock_cost
+
+        # Replace stock with cheapest feasible alternative
+        activity["stock"] = best_stock
+
+    return solution
+
+def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit, local_search=False):
 
     start_time = time.time()
     population = initialise_population(population_size)
@@ -140,6 +168,9 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
             if random.random() < mutation_probability:
                 offspring = swap_mutation(offspring)
 
+            if local_search:
+                offspring = cost_aware_local_search(offspring)
+
             offspring_population.append(offspring)
 
         population = select_survivors(
@@ -154,9 +185,23 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
     return best_solution, best_fitness, generations
 
 if __name__ == "__main__":
-    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 100)
+    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 10, local_search=True)
 
     print("Generations:", generations)
     print("Best solution:", best_solution)
     print("Best fitness:", best_fitness)
     print("Valid solution:", cutting_stock.is_valid(best_solution))
+
+for _ in range(100):
+    solution = cutting_stock.generate_random_feasible_solution()
+
+    original_cost = cutting_stock.fitness(solution)
+
+    solution = cost_aware_local_search(solution)
+
+    improved_cost = cutting_stock.fitness(solution)
+
+    assert cutting_stock.is_valid(solution)
+    assert improved_cost <= original_cost
+
+    print(original_cost, "->", improved_cost)
