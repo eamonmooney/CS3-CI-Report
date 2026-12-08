@@ -7,6 +7,35 @@ class CuttingStock:
         self.stock = stock
         self.demand = demand
 
+    # Check if solution is valid based on stock and demand
+    def is_valid(self, solution):
+        demand_met = {}
+
+        for cut in solution:
+            stock_length = cut["stock"]
+            pieces = cut["pieces"]
+
+            # Check if stock length is available
+            if stock_length not in self.stock:
+                return False
+
+            # Check if pieces can be cut from stock length
+            total_length = sum(pieces)
+            if total_length > stock_length:
+                return False
+
+            # Update demand met
+            for piece in pieces:
+                if piece not in self.demand:
+                    return False
+
+                if piece not in demand_met:
+                    demand_met[piece] = 0
+
+                demand_met[piece] += 1
+
+        # Check if all of demand has been met
+        return demand_met == self.demand
 
 stock = {50: 100, 80: 175, 100: 250}
 demand = {20: 5, 30: 5, 25: 7}
@@ -21,3 +50,5 @@ solution = [
     {"stock": 100, "pieces": [25, 25, 25, 25]},
     {"stock": 80,  "pieces": [25, 25, 25]}
 ]
+
+print(cutting_stock.is_valid(solution))
