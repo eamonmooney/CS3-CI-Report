@@ -3,8 +3,8 @@ import random
 class CuttingStock:
 
     # Stock and demand are dictionaries where:
-    # stock = {length: quantity}
-    # demand = {length: quantity}
+    # stock = {length: cost}
+    # demand = {length: cost}
     def __init__(self, stock, demand):
         self.stock = stock
         self.demand = demand
