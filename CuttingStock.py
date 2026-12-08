@@ -37,6 +37,20 @@ class CuttingStock:
         # Check if all of demand has been met
         return demand_met == self.demand
 
+    # Evaluate the fitness of a solution based on total cost of stock used
+    def fitness(self, solution):
+
+        # Assigning infinite fitness to invalid solutions
+        if not self.is_valid(solution):
+            return float('inf')
+
+        # Calculate total purchase cost
+        total_cost = 0
+        for cut in solution:
+            total_cost += self.stock[cut["stock"]]
+
+        return total_cost
+
 stock = {50: 100, 80: 175, 100: 250}
 demand = {20: 5, 30: 5, 25: 7}
 cutting_stock = CuttingStock(stock, demand)
@@ -52,3 +66,4 @@ solution = [
 ]
 
 print(cutting_stock.is_valid(solution))
+print(cutting_stock.fitness(solution))
