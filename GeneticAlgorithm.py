@@ -1,6 +1,7 @@
 from CuttingStock import CuttingStock
 import random
 import copy
+import time
 
 stock = {50: 100, 80: 175, 100: 250}
 demand = {20: 5, 30: 5, 25: 7}
@@ -123,44 +124,39 @@ def select_survivors(population, offspring, population_size):
 
     return survivors
 
-population = initialise_population(population_size)
+def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit):
 
-for individual in population:
-    print(cutting_stock.is_valid(individual),
-          cutting_stock.fitness(individual))
+    start_time = time.time()
+    population = initialise_population(population_size)
+    generations = 0
 
-parents = select_parents(population, 10, 2)
+    while time.time() - start_time < time_limit:
+        offspring_population = []
 
-print("Selected parents:")
+        for _ in range(population_size):
+            parent1, parent2 = select_parents(population, 2, tournament_size)
 
-for parent in parents:
-    print(cutting_stock.fitness(parent))
+            offspring = group_crossover(parent1, parent2)
+            if random.random() < mutation_probability:
+                offspring = swap_mutation(offspring)
 
-for _ in range(100):
-    parent1, parent2 = select_parents(population, 2, 2)
+            offspring_population.append(offspring)
 
-    offspring = group_crossover(parent1, parent2)
-    offspring = swap_mutation(offspring)
+        population = select_survivors(
+            population, offspring_population, population_size
+        )
 
-    print(cutting_stock.is_valid(offspring),
-          cutting_stock.fitness(offspring))
+        generations += 1
 
-offspring_population = []
+    best_solution = min(population, key=cutting_stock.fitness)
+    best_fitness = cutting_stock.fitness(best_solution)
 
-for _ in range(population_size):
-    parent1, parent2 = select_parents(population, 2, 2)
+    return best_solution, best_fitness, generations
 
-    offspring = group_crossover(parent1, parent2)
-    offspring = swap_mutation(offspring)
+if __name__ == "__main__":
+    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 100)
 
-    offspring_population.append(offspring)
-
-new_population = select_survivors(
-    population, offspring_population, population_size
-)
-
-print("New population:")
-
-for individual in new_population:
-    print(cutting_stock.is_valid(individual),
-          cutting_stock.fitness(individual))
+    print("Generations:", generations)
+    print("Best solution:", best_solution)
+    print("Best fitness:", best_fitness)
+    print("Valid solution:", cutting_stock.is_valid(best_solution))
