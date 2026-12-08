@@ -4,7 +4,7 @@ class CuttingStock:
 
     # Stock and demand are dictionaries where:
     # stock = {length: cost}
-    # demand = {length: cost}
+    # demand = {length: quantity}
     def __init__(self, stock, demand):
         self.stock = stock
         self.demand = demand
