@@ -1,3 +1,5 @@
+import random
+
 class CuttingStock:
 
     # Stock and demand are dictionaries where:
@@ -6,6 +8,11 @@ class CuttingStock:
     def __init__(self, stock, demand):
         self.stock = stock
         self.demand = demand
+
+        # Check if all demanded piece lengths can fit within available stock
+        for piece_length in self.demand:
+            if piece_length > max(self.stock):
+                raise ValueError("Requested piece length exceeds maximum stock length")
 
     # Check if solution is valid based on stock and demand
     def is_valid(self, solution):
@@ -51,6 +58,53 @@ class CuttingStock:
 
         return total_cost
 
+    # Generate a random feasible solution
+    def generate_random_feasible_solution(self):
+        solution = []
+        remaining_demand = self.demand.copy()
+
+        while any(remaining_demand.values()):
+            # Identify stock lengths that can accommodate remaining demand
+            available_stock = []
+
+            for stock_length in self.stock:
+                for piece_length in remaining_demand:
+                    if remaining_demand[piece_length] > 0 and piece_length <= stock_length:
+                        available_stock.append(stock_length)
+                        break
+
+            # Prevent solution generation when remaining demand cannot be fufilled
+            if not available_stock:
+                raise ValueError("Remaining demand cannot be fulfilled")
+
+            stock_length = random.choice(available_stock)
+            remaining_capacity = stock_length
+            pieces = []
+
+            while True:
+
+                # Identify and add remaining pieces that can fit
+                available_pieces = []
+                for piece_length in remaining_demand:
+                    if remaining_demand[piece_length] > 0:
+                        if piece_length <= remaining_capacity:
+                            available_pieces.append(piece_length)
+
+                # Stop when no remaining pieces can fit
+                if not available_pieces:
+                    break
+
+                # Randomly select a feasible piece
+                piece_length = random.choice(available_pieces)
+                pieces.append(piece_length)
+                remaining_demand[piece_length] -= 1
+                remaining_capacity -= piece_length
+
+            # Add cutting activity to solution
+            solution.append({"stock": stock_length, "pieces": pieces})
+
+        return solution
+
 stock = {50: 100, 80: 175, 100: 250}
 demand = {20: 5, 30: 5, 25: 7}
 cutting_stock = CuttingStock(stock, demand)
@@ -67,3 +121,9 @@ solution = [
 
 print(cutting_stock.is_valid(solution))
 print(cutting_stock.fitness(solution))
+
+for i in range(100):
+    solution = cutting_stock.generate_random_feasible_solution()
+
+    print(cutting_stock.is_valid(solution),
+          cutting_stock.fitness(solution))
