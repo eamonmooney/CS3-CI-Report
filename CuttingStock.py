@@ -59,9 +59,13 @@ class CuttingStock:
         return total_cost
 
     # Generate a random feasible solution
-    def generate_random_feasible_solution(self):
+    def generate_random_feasible_solution(self, demand=None):
         solution = []
-        remaining_demand = self.demand.copy()
+
+        if demand is None:
+            remaining_demand = self.demand.copy()
+        else:
+            remaining_demand = demand.copy()
 
         while any(remaining_demand.values()):
             # Identify stock lengths that can accommodate remaining demand
