@@ -3,14 +3,7 @@ import random
 import copy
 import time
 
-stock = {50: 100, 80: 175, 100: 250}
-demand = {20: 5, 30: 5, 25: 7}
-
-cutting_stock = CuttingStock(stock, demand)
-
-population_size = 10
-
-def initialise_population(population_size):
+def initialise_population(cutting_stock, population_size):
     population = []
     for _ in range(population_size):
         solution = cutting_stock.generate_random_feasible_solution()
@@ -18,7 +11,7 @@ def initialise_population(population_size):
     return population
 
 # Select parents using tournament selection
-def select_parents(population, number_of_parents, tournament_size):
+def select_parents(cutting_stock, population, number_of_parents, tournament_size):
     parents = []
 
     for _ in range(number_of_parents):
@@ -30,7 +23,7 @@ def select_parents(population, number_of_parents, tournament_size):
     return parents
 
 # Combine cutting activities from two parents
-def group_crossover(parent1, parent2):
+def group_crossover(cutting_stock, parent1, parent2):
     offspring = []
     remaining_demand = cutting_stock.demand.copy()
 
@@ -108,7 +101,7 @@ def swap_mutation(solution):
     return solution
 
 # Select survivors using elitism
-def select_survivors(population, offspring, population_size):
+def select_survivors(cutting_stock, population, offspring, population_size):
     survivors = []
 
     # Ensure best individual in population is retained
@@ -125,7 +118,7 @@ def select_survivors(population, offspring, population_size):
     return survivors
 
 # Improve solution through cost-aware stock replacement
-def cost_aware_local_search(solution):
+def cost_aware_local_search(cutting_stock, solution):
 
     for activity in solution:
 
@@ -153,7 +146,7 @@ def cost_aware_local_search(solution):
     return solution
 
 # Improve solution through merging activities to reduce cost
-def merge_activities(solution):
+def merge_activities(cutting_stock, solution):
     while True:
         merged = False
 
@@ -193,19 +186,19 @@ def merge_activities(solution):
 
     return solution
 
-def genetic_algorithm(population_size, tournament_size, mutation_probability, time_limit, local_search=False, activity_merging=False):
+def genetic_algorithm(cutting_stock, population_size, tournament_size, mutation_probability, time_limit, local_search=False, activity_merging=False):
 
     start_time = time.time()
-    population = initialise_population(population_size)
+    population = initialise_population(cutting_stock, population_size)
     generations = 0
 
     while time.time() - start_time < time_limit:
         offspring_population = []
 
         for _ in range(population_size):
-            parent1, parent2 = select_parents(population, 2, tournament_size)
+            parent1, parent2 = select_parents(cutting_stock, population, 2, tournament_size)
 
-            offspring = group_crossover(parent1, parent2)
+            offspring = group_crossover(cutting_stock, parent1, parent2)
             if random.random() < mutation_probability:
                 offspring = swap_mutation(offspring)
 
@@ -213,14 +206,14 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
             # Cost Aware Local search 
             # Merge activities to reduce cost
             if local_search:
-                offspring = cost_aware_local_search(offspring)
+                offspring = cost_aware_local_search(cutting_stock, offspring)
             if activity_merging:
-                offspring = merge_activities(offspring)
+                offspring = merge_activities(cutting_stock, offspring)
 
             offspring_population.append(offspring)
 
         population = select_survivors(
-            population, offspring_population, population_size
+            cutting_stock, population, offspring_population, population_size
         )
 
         generations += 1
@@ -229,30 +222,3 @@ def genetic_algorithm(population_size, tournament_size, mutation_probability, ti
     best_fitness = cutting_stock.fitness(best_solution)
 
     return best_solution, best_fitness, generations
-
-if __name__ == "__main__":
-    best_solution, best_fitness, generations = genetic_algorithm(10, 2, 0.7, 10, local_search=True, activity_merging=True)
-
-    print("Generations:", generations)
-    print("Best solution:", best_solution)
-    print("Best fitness:", best_fitness)
-    print("Valid solution:", cutting_stock.is_valid(best_solution))
-
-    for _ in range(100):
-        solution = cutting_stock.generate_random_feasible_solution()
-
-        original_cost = cutting_stock.fitness(solution)
-        original_activities = len(solution)
-
-        solution = cost_aware_local_search(solution)
-        solution = merge_activities(solution)
-
-        improved_cost = cutting_stock.fitness(solution)
-        improved_activities = len(solution)
-
-        assert cutting_stock.is_valid(solution)
-        assert improved_cost <= original_cost
-        assert improved_activities <= original_activities
-
-        print("Cost:", original_cost, "->", improved_cost)
-        print("Activities:", original_activities, "->", improved_activities)
