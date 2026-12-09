@@ -1,0 +1,3 @@
+Problem,Algorithm,Population Size,Tournament Size,Mutation Probability,Time Limit,Mean Fitness,Mean Generations
+1,Baseline GA,10,2,0.1,1,1230,1483
+2,Baseline GA,10,2,0.1,1,4214,257
