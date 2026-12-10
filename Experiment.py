@@ -52,7 +52,7 @@ with open("BaselineIndividualResults.csv", "w", newline="") as IndividualResults
                         print(f"Time Limit: {time_limit} second(s)")
 
                         for run in range(10):
-                            best_solution, best_fitness, generations = genetic_algorithm(cutting_stock, population_size_setting, tournament_size=tournament_size_setting, mutation_probability=mutation_probability_setting, time_limit=time_limit, local_search=False, activity_merging=False)
+                            best_solution, best_fitness, generations = genetic_algorithm(cutting_stock, population_size_setting, tournament_size=tournament_size_setting, mutation_probability=mutation_probability_setting, time_limit=time_limit, stock_replacement=False, activity_merging=False)
                             best_fitnesses.append(best_fitness)
                             best_generations.append(generations)
                             print(f"Run {run + 1}: Best Fitness = {best_fitness}, Generations = {generations}, Validity = {cutting_stock.is_valid(best_solution)}")
@@ -91,7 +91,7 @@ with open("NovelIndividualResults.csv", "w", newline="") as IndividualResults:
                         print(f"Time Limit: {time_limit} second(s)")
 
                         for run in range(10):
-                            best_solution, best_fitness, generations = genetic_algorithm(cutting_stock, population_size_setting, tournament_size=tournament_size_setting, mutation_probability=mutation_probability_setting, time_limit=time_limit, local_search=True, activity_merging=True)
+                            best_solution, best_fitness, generations = genetic_algorithm(cutting_stock, population_size_setting, tournament_size=tournament_size_setting, mutation_probability=mutation_probability_setting, time_limit=time_limit, stock_replacement=True, activity_merging=True)
                             best_fitnesses.append(best_fitness)
                             best_generations.append(generations)
                             print(f"Run {run + 1}: Best Fitness = {best_fitness}, Generations = {generations}, Validity = {cutting_stock.is_valid(best_solution)}")

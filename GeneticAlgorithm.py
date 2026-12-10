@@ -118,7 +118,7 @@ def select_survivors(cutting_stock, population, offspring, population_size):
     return survivors
 
 # Improve solution through cost-aware stock replacement
-def cost_aware_local_search(cutting_stock, solution):
+def cost_aware_stock_replacement(cutting_stock, solution):
 
     for activity in solution:
 
@@ -186,7 +186,7 @@ def merge_activities(cutting_stock, solution):
 
     return solution
 
-def genetic_algorithm(cutting_stock, population_size, tournament_size, mutation_probability, time_limit, local_search=False, activity_merging=False):
+def genetic_algorithm(cutting_stock, population_size, tournament_size, mutation_probability, time_limit, stock_replacement=False, activity_merging=False):
 
     start_time = time.time()
     population = initialise_population(cutting_stock, population_size)
@@ -203,10 +203,9 @@ def genetic_algorithm(cutting_stock, population_size, tournament_size, mutation_
                 offspring = swap_mutation(offspring)
 
             # The Novel Additions:
-            # Cost Aware Local search 
-            # Merge activities to reduce cost
-            if local_search:
-                offspring = cost_aware_local_search(cutting_stock, offspring)
+            # Cost Aware Stock Replacement and Activity Merging through Loacl search
+            if stock_replacement:
+                offspring = cost_aware_stock_replacement(cutting_stock, offspring)
             if activity_merging:
                 offspring = merge_activities(cutting_stock, offspring)
 
